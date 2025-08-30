@@ -1,0 +1,2166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Quote</title>
+<style>
+  :root {
+    --primary: #6c63ff;
+    --primary-dark: #5848d3;
+    --bg-gradient: linear-gradient(135deg, #6c63ff, #48c6ef);
+    --card-bg: rgba(255,255,255,0.9);
+  }
+
+  html, body {
+    margin: 0; padding: 0;
+    height: 100%; width: 100%;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg-gradient);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .container {
+    width: 90%;
+    max-width: 420px;
+    background: var(--card-bg);
+    backdrop-filter: blur(8px);
+    border-radius: 20px;
+    padding: 26px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+    text-align: center;
+    animation: fadeIn 0.8s ease;
+  }
+
+  h1 {
+    font-size: 1.6rem;
+    margin: 0 0 20px;
+    color: #333;
+  }
+
+  .quote {
+    font-size: 1.3rem;
+    font-weight: 500;
+    margin-bottom: 12px;
+    color: #222;
+    min-height: 60px;
+    transition: opacity 0.4s ease;
+  }
+
+  .author {
+    font-size: 1rem;
+    color: #555;
+    font-style: italic;
+    margin-bottom: 24px;
+  }
+
+  .buttons {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  button {
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: none;
+    background: var(--primary);
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.3s ease, box-shadow 0.3s ease;
+    box-shadow: 0 4px 12px rgba(108,99,255,0.4);
+  }
+
+  button:hover { background: var(--primary-dark); transform: translateY(-2px); }
+  button:active { transform: scale(0.95); }
+
+  button.ghost {
+    background: transparent;
+    color: var(--primary-dark);
+    border: 1.5px solid var(--primary-dark);
+    box-shadow: none;
+  }
+
+  footer {
+    margin-top: 18px;
+    font-size: 0.85rem;
+    color: #333;
+    opacity: 0.8;
+  }
+
+  @keyframes fadeIn {
+    from {opacity:0; transform: scale(0.95);}
+    to {opacity:1; transform: scale(1);}
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Daily Quote</h1>
+  <p id="quote" class="quote">Loading…</p>
+  <p id="author" class="author"></p>
+  <div class="buttons">
+    <button id="prevBtn" class="ghost">Previous</button>
+    <button id="nextBtn">Next</button>
+    <button id="copyBtn" class="ghost">Copy</button>
+  </div>
+  <footer id="today"></footer>
+</div>
+
+<script>
+/* Quotes (paste your 1k here later) */
+let QUOTES = [
+
+  {t:"Believe in yourself and all that you are", a:"Liam Smith"},
+
+  {t:"Every day is a chance to grow and improve", a:"Olivia Johnson"},
+
+  {t:"Success is built from small, consistent efforts", a:"Noah Brown"},
+
+  {t:"Greatness begins with a single brave step", a:"Emma Williams"},
+
+  {t:"Push through fear and embrace new challenges", a:"Ava Jones"},
+
+  {t:"Your determination today creates your tomorrow", a:"Ethan Miller"},
+
+  {t:"Dream big, work hard, and stay focused", a:"Sophia Davis"},
+
+  {t:"Action turns dreams into achievable goals", a:"Mason Garcia"},
+
+  {t:"Discipline today leads to freedom tomorrow", a:"Isabella Martinez"},
+
+  {t:"Persistence transforms obstacles into opportunities", a:"Lucas Robinson"},
+
+  {t:"Strength grows through challenges and perseverance", a:"Mia Clark"},
+
+  {t:"Take risks, learn, and grow from failures", a:"Logan Lewis"},
+
+  {t:"Your consistency will eventually pay off", a:"Charlotte Lee"},
+
+  {t:"Focus on what you can control and act", a:"Harper Walker"},
+
+  {t:"Stay committed, even when motivation fades", a:"Aiden Hall"},
+
+  {t:"Hard work compounds over time into remarkable results", a:"Amelia Allen"},
+
+  {t:"Energy and effort create success", a:"Elijah Young"},
+
+  {t:"Small steps every day lead to big achievements", a:"Ella King"},
+
+  {t:"Motivation gets you started, discipline keeps you going", a:"James Wright"},
+
+  {t:"Your attitude determines your direction", a:"Aria Scott"},
+
+  {t:"Courage is the bridge between dreams and reality", a:"Benjamin Adams"},
+
+  {t:"Turn obstacles into stepping stones", a:"Victoria Baker"},
+
+  {t:"Let passion fuel your persistence", a:"Samuel Carter"},
+
+  {t:"Every setback is a setup for a comeback", a:"Grace Phillips"},
+
+  {t:"Strive for progress, not perfection", a:"Henry Parker"},
+
+  {t:"Believe, act, and achieve", a:"Lily Mitchell"},
+
+  {t:"Great things come from consistent effort", a:"Owen Roberts"},
+
+  {t:"Chase your dreams relentlessly", a:"Scarlett Turner"},
+
+  {t:"Focus on what matters most", a:"Caleb Stewart"},
+
+  {t:"Your potential is limitless", a:"Natalie Morris"},
+
+  {t:"Perseverance conquers all challenges", a:"Isaac Flores"},
+
+  {t:"Keep moving forward, no matter what", a:"Stella Bennett"},
+
+  {t:"The best investment is in yourself", a:"Gabriel Hughes"},
+
+  {t:"Stay positive, work hard, and make it happen", a:"Audrey Rivera"},
+
+  {t:"Fear is temporary, regret is forever", a:"Dylan Price"},
+
+  {t:"Turn vision into victory", a:"Hazel Perry"},
+
+  {t:"The journey builds the champion", a:"Logan Powell"},
+
+  {t:"Don’t wait for opportunity, create it", a:"Sophie Long"},
+
+  {t:"Strength is built in silence", a:"Leo Simmons"},
+
+  {t:"Success is self-made through persistence", a:"Zoey Russell"},
+
+  {t:"Action beats intention every time", a:"Jack Griffin"},
+
+  {t:"Let determination drive your efforts", a:"Ruby Hayes"},
+
+  {t:"Dream, believe, and achieve", a:"Levi Coleman"},
+
+  {t:"Push past limits and redefine yourself", a:"Emma Shaw"},
+
+  {t:"Hard days prepare you for great ones", a:"Benjamin Foster"},
+
+  {t:"The harder you work, the luckier you get", a:"Mia Henderson"},
+
+  {t:"Lead with passion and integrity", a:"Ethan Graham"},
+
+  {t:"Small efforts make a big impact", a:"Grace Bryant"},
+
+  {t:"Stay hungry for progress", a:"Noah Armstrong"},
+
+  {t:"Your goals deserve relentless effort", a:"Harper West"},
+
+  {t:"Success starts with self-belief", a:"Samuel Cole"},
+
+  {t:"Make every day count", a:"Scarlett Reed"},
+
+  {t:"Discipline turns hope into certainty", a:"Liam Morgan"},
+
+  {t:"Every step forward is a victory", a:"Aria Bailey"},
+
+  {t:"Believe in progress, not perfection", a:"Oliver Rivera"},
+
+  {t:"Keep striving; your time is coming", a:"Ava Simmons"},
+
+  {t:"Let action speak louder than words", a:"Lucas Foster"},
+
+  {t:"Rise each time you fall", a:"Sophia Griffin"},
+
+  {t:"Stay focused and never give up", a:"Mason Russell"},
+
+  {t:"Your determination shapes your destiny", a:"Isabella Perry"},
+
+  {t:"Courage starts with showing up", a:"James Mitchell"},
+
+  {t:"Refuse to quit on yourself", a:"Ella Shaw"},
+
+  {t:"Perseverance turns dreams into reality", a:"Henry Bryant"},
+
+  {t:"Take bold steps toward your future", a:"Lily Graham"},
+
+  {t:"You are stronger than you think", a:"Gabriel Bailey"},
+
+  {t:"Make progress your priority", a:"Stella Morgan"},
+
+  {t:"Challenges create opportunities", a:"Caleb West"},
+
+  {t:"Focus on solutions, not problems", a:"Zoe Armstrong"},
+
+  {t:"Every effort counts", a:"Levi Cole"},
+
+  {t:"Your mindset shapes your success", a:"Audrey Turner"},
+
+  {t:"Be relentless in pursuit of your goals", a:"Dylan Reed"},
+
+  {t:"Stay true to your vision", a:"Hazel Rivera"},
+
+  {t:"Growth begins where comfort ends", a:"Owen Morgan"},
+
+  {t:"Let consistency be your superpower", a:"Grace Hughes"},
+
+  {t:"Your struggle builds strength", a:"Noah Perry"},
+
+  {t:"Take action, even if scared", a:"Emma Bennett"},
+
+  {t:"Keep your eyes on the prize", a:"Benjamin Shaw"},
+
+  {t:"Hard work beats talent when talent doesn’t work hard", a:"Mia Foster"},
+
+  {t:"Success belongs to the persistent", a:"Liam Russell"},
+
+  {t:"Stay patient; growth takes time", a:"Aria Turner"},
+
+  {t:"Push yourself because no one else will", a:"Mason Griffin"},
+
+  {t:"Refuse to settle for mediocrity", a:"Sophia Coleman"},
+
+  {t:"Your effort writes your story", a:"Samuel Bailey"},
+
+  {t:"Believe in what you’re becoming", a:"Scarlett Morgan"},
+
+  {t:"Let determination lead you forward", a:"James Perry"},
+
+  {t:"Every day is a fresh opportunity", a:"Ella Russell"},
+
+  {t:"Turn setbacks into stepping stones", a:"Henry Shaw"},
+
+  {t:"Focus fuels achievement", a:"Lily Turner"},
+
+  {t:"Never underestimate steady progress", a:"Gabriel Griffin"},
+
+  {t:"Your inner strength conquers outer struggles", a:"Stella Bailey"},
+
+  {t:"Dream big, start small, act now", a:"Caleb Morgan"},
+
+  {t:"Take control of your destiny", a:"Zoe Bennett"},
+
+  {t:"Push harder when it gets tough", a:"Levi Turner"},
+
+  {t:"Your consistency is your edge", a:"Audrey Shaw"},
+
+  {t:"Stay disciplined through every challenge", a:"Dylan Morgan"},
+
+  {t:"Be proud of how far you’ve come", a:"Hazel Perry"},
+
+  {t:"Win the day, every day", a:"Owen Bailey"},
+
+  {t:"Dedication makes the difference", a:"Grace Turner"},
+
+  {t:"Courage is doing what frightens you", a:"Noah Shaw"},
+
+  {t:"Keep showing up; results follow", a:"Emma Griffin"},
+
+  {t:"Success is earned, not given", a:"Liam Carter"},
+
+  {t:"Focus on progress, not perfection", a:"Olivia Reed"},
+
+  {t:"Every challenge is an opportunity to grow", a:"Noah Hughes"},
+
+  {t:"Stay consistent; results will follow", a:"Emma Collins"},
+
+  {t:"Believe in the impossible", a:"Ava Brooks"},
+
+  {t:"Strength comes from overcoming adversity", a:"Ethan Price"},
+
+  {t:"Let your actions inspire others", a:"Sophia Russell"},
+
+  {t:"Keep moving forward, one step at a time", a:"Mason Kelly"},
+
+  {t:"Strive to be better than yesterday", a:"Isabella Rivera"},
+
+  {t:"Small efforts create big results", a:"Lucas Bennett"},
+
+  {t:"Courage is the first step to success", a:"Mia Perry"},
+
+  {t:"Your potential is your greatest asset", a:"Logan Bailey"},
+
+  {t:"Take every opportunity to learn", a:"Charlotte Morgan"},
+
+  {t:"Discipline today brings freedom tomorrow", a:"Harper Griffin"},
+
+  {t:"Persistence turns dreams into reality", a:"Aiden Foster"},
+
+  {t:"Every day is a new beginning", a:"Amelia Walker"},
+
+  {t:"Work hard in silence, let success speak", a:"Elijah Russell"},
+
+  {t:"Keep your focus on your goals", a:"Ella Carter"},
+
+  {t:"Success is the sum of small efforts", a:"James Brooks"},
+
+  {t:"Let passion guide your journey", a:"Aria Collins"},
+
+  {t:"Don’t fear failure; fear not trying", a:"Benjamin Lee"},
+
+  {t:"Step outside your comfort zone", a:"Victoria Turner"},
+
+  {t:"Achieve greatness through consistent action", a:"Samuel Bennett"},
+
+  {t:"Your mindset determines your outcome", a:"Grace Morgan"},
+
+  {t:"Take pride in small victories", a:"Henry Perry"},
+
+  {t:"Effort is the key to mastery", a:"Lily Russell"},
+
+  {t:"Stay motivated, even when it’s hard", a:"Gabriel Walker"},
+
+  {t:"Dreams require dedication to become real", a:"Stella Carter"},
+
+  {t:"Work hard, stay humble, achieve more", a:"Caleb Foster"},
+
+  {t:"Focus on solutions, not problems", a:"Zoe Griffin"},
+
+  {t:"Growth begins where fear ends", a:"Levi Brooks"},
+
+  {t:"Keep pushing forward no matter what", a:"Audrey Rivera"},
+
+  {t:"Consistency is the secret to success", a:"Dylan Morgan"},
+
+  {t:"You create your own luck", a:"Hazel Turner"},
+
+  {t:"Let perseverance be your habit", a:"Owen Bailey"},
+
+  {t:"Every effort shapes your future", a:"Grace Russell"},
+
+  {t:"Strive for excellence in everything", a:"Noah Perry"},
+
+  {t:"Take action and own your life", a:"Emma Morgan"},
+
+  {t:"Stay dedicated to your vision", a:"Liam Bennett"},
+
+  {t:"Success favors the persistent", a:"Olivia Walker"},
+
+  {t:"Believe in your own strength", a:"Noah Carter"},
+
+  {t:"Every step forward is progress", a:"Emma Lee"},
+
+  {t:"Work for what you want", a:"Ava Turner"},
+
+  {t:"Hard work never goes unnoticed", a:"Ethan Brooks"},
+
+  {t:"Let determination lead the way", a:"Sophia Bennett"},
+
+  {t:"Keep learning, keep growing", a:"Mason Griffin"},
+
+  {t:"Small actions create lasting impact", a:"Isabella Walker"},
+
+  {t:"Courage turns dreams into reality", a:"Lucas Morgan"},
+
+  {t:"Focus fuels success", a:"Mia Turner"},
+
+  {t:"Challenges make you stronger", a:"Logan Carter"},
+
+  {t:"Action is the antidote to fear", a:"Charlotte Bennett"},
+
+  {t:"Stay committed to your goals", a:"Harper Russell"},
+
+  {t:"Your journey shapes your future", a:"Aiden Griffin"},
+
+  {t:"Excellence is a habit, not a skill", a:"Amelia Walker"},
+
+  {t:"Push beyond what you think is possible", a:"Elijah Brooks"},
+
+  {t:"Determination beats talent when talent rests", a:"Ella Turner"},
+
+  {t:"Every day offers new opportunities", a:"James Bennett"},
+
+  {t:"Make today count", a:"Aria Morgan"},
+
+  {t:"Progress is better than perfection", a:"Benjamin Turner"},
+
+  {t:"Let effort be your legacy", a:"Victoria Brooks"},
+
+  {t:"Hard work defines success", a:"Samuel Morgan"},
+
+  {t:"Focus on what you can change", a:"Grace Carter"},
+
+  {t:"Strive for growth every day", a:"Henry Turner"},
+
+  {t:"Action creates results", a:"Lily Morgan"},
+
+  {t:"Stay positive, stay productive", a:"Gabriel Bennett"},
+
+  {t:"Your dreams are valid", a:"Stella Brooks"},
+
+  {t:"Take responsibility for your future", a:"Caleb Turner"},
+
+  {t:"Keep moving, keep improving", a:"Zoe Bennett"},
+
+  {t:"Your effort determines your reward", a:"Levi Walker"},
+
+  {t:"Make challenges your stepping stones", a:"Audrey Griffin"},
+
+  {t:"Dedication brings accomplishment", a:"Dylan Brooks"},
+
+  {t:"Every obstacle is an opportunity", a:"Hazel Morgan"},
+
+  {t:"Strength is built through struggle", a:"Owen Turner"},
+
+  {t:"Let passion drive your work", a:"Grace Bennett"},
+
+  {t:"Consistency beats talent", a:"Noah Walker"},
+
+  {t:"Take the first step fearlessly", a:"Emma Griffin"},
+
+  {t:"Work quietly, succeed loudly", a:"Ava Morgan"},
+
+  {t:"Dreams are achieved through action", a:"Ethan Turner"},
+
+  {t:"Focus on what matters", a:"Sophia Brooks"},
+
+  {t:"Keep going, no matter what", a:"Mason Bennett"},
+
+  {t:"Progress comes to the persistent", a:"Isabella Griffin"},
+
+  {t:"Let determination fuel your journey", a:"Lucas Walker"},
+
+  {t:"Every effort counts", a:"Mia Morgan"},
+
+  {t:"Stay resilient in hard times", a:"Logan Turner"},
+
+  {t:"Take initiative, make it happen", a:"Charlotte Bennett"},
+
+  {t:"Believe, act, achieve", a:"Harper Griffin"},
+
+  {t:"Your habits shape your destiny", a:"Aiden Walker"},
+
+  {t:"Push yourself to grow", a:"Amelia Turner"},
+
+  {t:"Keep striving for more", a:"Elijah Bennett"},
+
+  {t:"Success requires discipline", a:"Ella Morgan"},
+
+  {t:"Make your own path", a:"James Griffin"},
+
+  {t:"Focus brings clarity", a:"Aria Walker"},
+
+  {t:"Effort produces results", a:"Benjamin Bennett"},
+
+  {t:"Stay committed through challenges", a:"Victoria Morgan"},
+
+  {t:"Hard work builds character", a:"Samuel Turner"},
+
+  {t:"Take charge of your life", a:"Grace Bennett"},
+
+  {t:"Dreams demand action", a:"Henry Walker"},
+
+  {t:"Keep learning and evolving", a:"Lily Griffin"},
+
+  {t:"Progress comes step by step", a:"Gabriel Morgan"},
+
+  {t:"Let courage guide your actions", a:"Stella Turner"},
+
+  {t:"Strive for progress, not perfection", a:"Liam Carter"},
+
+  {t:"Courage is doing what frightens you", a:"Olivia Reed"},
+
+  {t:"Every challenge makes you stronger", a:"Noah Hughes"},
+
+  {t:"Focus on what you can change", a:"Emma Collins"},
+
+  {t:"Small steps lead to big results", a:"Ava Brooks"},
+
+  {t:"Believe in the power of persistence", a:"Ethan Price"},
+
+  {t:"Take action, don’t wait for chance", a:"Sophia Russell"},
+
+  {t:"Your effort defines your outcome", a:"Mason Kelly"},
+
+  {t:"Keep moving forward, even slowly", a:"Isabella Rivera"},
+
+  {t:"Success is built one step at a time", a:"Lucas Bennett"},
+
+  {t:"Dreams require dedication and action", a:"Mia Perry"},
+
+  {t:"Push through adversity and grow", a:"Logan Bailey"},
+
+  {t:"Let determination guide your path", a:"Charlotte Morgan"},
+
+  {t:"Hard work beats talent when talent rests", a:"Harper Griffin"},
+
+  {t:"Consistency turns effort into success", a:"Aiden Foster"},
+
+  {t:"Take responsibility for your growth", a:"Amelia Walker"},
+
+  {t:"Every day is a new opportunity", a:"Elijah Russell"},
+
+  {t:"Strength is forged in challenges", a:"Ella Carter"},
+
+  {t:"Focused effort brings great rewards", a:"James Brooks"},
+
+  {t:"Keep striving, even when tired", a:"Aria Collins"},
+
+  {t:"Your mindset shapes your destiny", a:"Benjamin Lee"},
+
+  {t:"Embrace the journey, not just the goal", a:"Victoria Turner"},
+
+  {t:"Let courage outweigh fear", a:"Samuel Bennett"},
+
+  {t:"Success favors those who persist", a:"Grace Morgan"},
+
+  {t:"Push beyond what you think possible", a:"Henry Perry"},
+
+  {t:"Your habits build your future", a:"Lily Russell"},
+
+  {t:"Take small steps consistently", a:"Gabriel Walker"},
+
+  {t:"Every effort counts toward success", a:"Stella Carter"},
+
+  {t:"Work quietly, let results speak", a:"Caleb Foster"},
+
+  {t:"Focus on solutions, not obstacles", a:"Zoe Griffin"},
+
+  {t:"Progress comes from persistent effort", a:"Levi Brooks"},
+
+  {t:"Let passion drive your work", a:"Audrey Rivera"},
+
+  {t:"Success is a product of discipline", a:"Dylan Morgan"},
+
+  {t:"Keep learning and improving", a:"Hazel Turner"},
+
+  {t:"Dedication turns goals into reality", a:"Owen Bailey"},
+
+  {t:"Your determination shapes your path", a:"Grace Russell"},
+
+  {t:"Action conquers fear", a:"Noah Perry"},
+
+  {t:"Stay resilient through challenges", a:"Emma Morgan"},
+
+  {t:"Believe in your inner strength", a:"Ava Turner"},
+
+  {t:"Small victories lead to big achievements", a:"Ethan Brooks"},
+
+  {t:"Strive for excellence every day", a:"Sophia Bennett"},
+
+  {t:"Let focus guide your success", a:"Mason Griffin"},
+
+  {t:"Never give up on yourself", a:"Isabella Walker"},
+
+  {t:"Courage creates opportunities", a:"Lucas Morgan"},
+
+  {t:"Your effort writes your story", a:"Mia Turner"},
+
+  {t:"Progress requires persistent action", a:"Logan Carter"},
+
+  {t:"Keep pushing forward regardless of fear", a:"Charlotte Bennett"},
+
+  {t:"Let determination lead to results", a:"Harper Russell"},
+
+  {t:"Hard work compounds into achievement", a:"Aiden Griffin"},
+
+  {t:"Focus on growth, not comparison", a:"Amelia Walker"},
+
+  {t:"Every challenge is a chance to improve", a:"Elijah Brooks"},
+
+  {t:"Stay committed to your vision", a:"Ella Turner"},
+
+  {t:"Small steps every day create change", a:"James Bennett"},
+
+  {t:"Let perseverance be your habit", a:"Aria Morgan"},
+
+  {t:"Action turns dreams into accomplishments", a:"Benjamin Turner"},
+
+  {t:"Your mindset determines your reality", a:"Victoria Brooks"},
+
+  {t:"Consistency is the foundation of success", a:"Samuel Morgan"},
+
+  {t:"Take initiative to create opportunities", a:"Grace Carter"},
+
+  {t:"Hard work defines character", a:"Henry Turner"},
+
+  {t:"Keep moving, keep achieving", a:"Lily Morgan"},
+
+  {t:"Believe in the journey, not just the end", a:"Gabriel Bennett"},
+
+  {t:"Focused effort overcomes obstacles", a:"Stella Brooks"},
+
+  {t:"Stay patient; progress takes time", a:"Caleb Turner"},
+
+  {t:"Take bold steps toward your goals", a:"Zoe Bennett"},
+
+  {t:"Courage begins with showing up", a:"Levi Walker"},
+
+  {t:"Every effort shapes your future", a:"Audrey Griffin"},
+
+  {t:"Push yourself beyond comfort", a:"Dylan Brooks"},
+
+  {t:"Let determination fuel your journey", a:"Hazel Morgan"},
+
+  {t:"Strength grows through perseverance", a:"Owen Turner"},
+
+  {t:"Keep striving despite setbacks", a:"Grace Bennett"},
+
+  {t:"Success requires dedication and focus", a:"Noah Walker"},
+
+  {t:"Action is the key to change", a:"Emma Griffin"},
+
+  {t:"Dreams become reality through effort", a:"Ava Morgan"},
+
+  {t:"Focus on what you can control", a:"Ethan Turner"},
+
+  {t:"Persistence turns challenges into growth", a:"Sophia Brooks"},
+
+  {t:"Your consistency leads to results", a:"Mason Bennett"},
+
+  {t:"Take responsibility for your actions", a:"Isabella Griffin"},
+
+  {t:"Hard work produces lasting success", a:"Lucas Walker"},
+
+  {t:"Keep showing up every day", a:"Mia Morgan"},
+
+  {t:"Let effort outweigh talent", a:"Logan Turner"},
+
+  {t:"Success is earned through persistence", a:"Charlotte Bennett"},
+
+  {t:"Stay motivated, even when tired", a:"Harper Griffin"},
+
+  {t:"Believe in yourself, always", a:"Aiden Walker"},
+
+  {t:"Every action counts", a:"Amelia Turner"},
+
+  {t:"Focused effort yields great results", a:"Elijah Bennett"},
+
+  {t:"Progress comes from dedication", a:"Ella Morgan"},
+
+  {t:"Take initiative and lead", a:"James Griffin"},
+
+  {t:"Let determination guide your steps", a:"Aria Walker"},
+
+  {t:"Courage creates growth", a:"Benjamin Bennett"},
+
+  {t:"Strive for excellence in all things", a:"Victoria Morgan"},
+
+  {t:"Every small step matters", a:"Samuel Turner"},
+
+  {t:"Work hard, stay patient", a:"Grace Bennett"},
+
+  {t:"Dreams require consistent effort", a:"Henry Walker"},
+
+  {t:"Push past fear", a:"Lily Griffin"},
+
+  {t:"Stay disciplined, achieve more", a:"Gabriel Morgan"},
+
+  {t:"Every day brings a new chance", a:"Stella Turner"},
+
+  {t:"Take action toward your goals", a:"Caleb Morgan"},
+
+  {t:"Let passion guide your work", a:"Zoe Bennett"},
+
+  {t:"Progress comes to the persistent", a:"Levi Walker"},
+
+  {t:"Keep striving for greatness", a:"Audrey Griffin"},
+
+  {t:"Strength is built in adversity", a:"Dylan Brooks"},
+
+  {t:"Believe, act, and achieve", a:"Hazel Morgan"},
+
+  {t:"Every setback is a setup for success", a:"Owen Turner"},
+
+  {t:"Focus on solutions, not excuses", a:"Grace Bennett"},
+
+  {t:"Take bold steps every day", a:"Noah Walker"},
+
+  {t:"Your effort shapes your destiny", a:"Emma Griffin"},
+
+  {t:"Consistency turns effort into achievement", a:"Ava Morgan"},
+
+  {t:"Courage drives progress", a:"Ethan Turner"},
+
+  {t:"Push forward no matter the challenge", a:"Sophia Brooks"},
+
+  {t:"Stay committed to your path", a:"Mason Bennett"},
+
+  {t:"Small efforts compound into big results", a:"Isabella Griffin"},
+
+  {t:"Action creates momentum", a:"Lucas Walker"},
+
+  {t:"Believe in your potential", a:"Mia Morgan"},
+
+  {t:"Hard work makes the difference", a:"Logan Turner"},
+
+  {t:"Let determination lead", a:"Charlotte Bennett"},
+
+  {t:"Progress is earned daily", a:"Harper Griffin"},
+
+  {t:"Focus on what matters most", a:"Aiden Walker"},
+
+  {t:"Every challenge teaches growth", a:"Amelia Turner"},
+
+  {t:"Take responsibility for your life", a:"Elijah Bennett"},
+
+  {t:"Strength comes from perseverance", a:"Ella Morgan"},
+
+  {t:"Push through, don’t quit", a:"James Griffin"},
+
+  {t:"Let effort define success", a:"Aria Walker"},
+
+  {t:"Small victories lead to major achievements", a:"Benjamin Bennett"},
+
+  {t:"Stay disciplined for long-term gains", a:"Victoria Morgan"},
+
+  {t:"Courage transforms fear into action", a:"Samuel Turner"},
+
+  {t:"Every day is an opportunity to improve", a:"Grace Bennett"},
+
+  {t:"Work hard quietly, succeed loudly", a:"Henry Walker"},
+
+  {t:"Keep learning, keep evolving", a:"Lily Griffin"},
+
+  {t:"Take action, not just dreams", a:"Gabriel Morgan"},
+
+  {t:"Let focus guide your work", a:"Stella Turner"},
+
+  {t:"Persistence conquers resistance", a:"Caleb Morgan"},
+
+  {t:"Believe in your journey", a:"Zoe Bennett"},
+
+  {t:"Strength grows from challenges", a:"Levi Walker"},
+
+  {t:"Take initiative and act", a:"Audrey Griffin"},
+
+  {t:"Every step forward counts", a:"Dylan Brooks"},
+
+  {t:"Progress requires determination", a:"Hazel Morgan"},
+
+  {t:"Work for what you want", a:"Owen Turner"},
+
+  {t:"Let action outweigh hesitation", a:"Grace Bennett"},
+
+  {t:"Small efforts produce big outcomes", a:"Noah Walker"},
+
+  {t:"Courage starts with showing up", a:"Emma Griffin"},
+
+  {t:"Focus on solutions daily", a:"Ava Morgan"},
+
+  {t:"Push past obstacles with effort", a:"Ethan Turner"},
+
+  {t:"Dedication turns goals into reality", a:"Sophia Brooks"},
+
+  {t:"Keep striving despite challenges", a:"Mason Bennett"},
+
+  {t:"Believe in your strength", a:"Isabella Griffin"},
+
+  {t:"Discipline leads to freedom", a:"Lucas Walker"},
+
+  {t:"Take responsibility for every choice", a:"Mia Morgan"},
+
+  {t:"Let persistence guide you", a:"Logan Turner"},
+
+  {t:"Hard work beats luck", a:"Charlotte Bennett"},
+
+  {t:"Keep improving every day", a:"Harper Griffin"},
+
+  {t:"Action leads to results", a:"Aiden Walker"},
+
+  {t:"Focus fuels achievement", a:"Amelia Turner"},
+
+  {t:"Courage drives growth", a:"Elijah Bennett"},
+
+  {t:"Stay patient, stay consistent", a:"Ella Morgan"},
+
+  {t:"Progress comes to those who act", a:"James Griffin"},
+
+  {t:"Every challenge is a chance to learn", a:"Aria Walker"},
+
+  {t:"Believe in effort over excuses", a:"Benjamin Bennett"},
+
+  {t:"Small steps build momentum", a:"Victoria Morgan"},
+
+  {t:"Let determination shape your path", a:"Samuel Turner"},
+
+  {t:"Take initiative toward your dreams", a:"Grace Bennett"},
+
+  {t:"Strength emerges from persistence", a:"Henry Walker"},
+
+  {t:"Keep striving for excellence", a:"Lily Griffin"},
+
+  {t:"Every day is a new beginning", a:"Gabriel Morgan"},
+
+  {t:"Hard work compounds over time", a:"Stella Turner"},
+
+  {t:"Let action speak louder than words", a:"Caleb Morgan"},
+
+  {t:"Focused effort brings success", a:"Zoe Bennett"},
+
+  {t:"Courage is the first step", a:"Levi Walker"},
+
+  {t:"Progress is made one step at a time", a:"Audrey Griffin"},
+
+  {t:"Keep learning from challenges", a:"Dylan Brooks"},
+
+  {t:"Believe in your potential", a:"Hazel Morgan"},
+
+  {t:"Work hard, achieve more", a:"Owen Turner"},
+
+  {t:"Every effort counts", a:"Grace Bennett"},
+
+  {t:"Take control of your future", a:"Noah Walker"},
+
+  {t:"Let persistence guide your actions", a:"Emma Griffin"},
+
+  {t:"Small victories create lasting results", a:"Ava Morgan"},
+
+  {t:"Action turns dreams into reality", a:"Ethan Turner"},
+
+  {t:"Strength is built through effort", a:"Sophia Brooks"},
+
+  {t:"Stay committed and consistent", a:"Mason Bennett"},
+
+  {t:"Push beyond comfort zones", a:"Isabella Griffin"},
+
+  {t:"Discipline creates freedom", a:"Lucas Walker"},
+
+  {t:"Every day brings new opportunities", a:"Mia Morgan"},
+
+  {t:"Let courage drive your path", a:"Logan Turner"},
+
+  {t:"Hard work defines character", a:"Charlotte Bennett"},
+
+  {t:"Keep striving for progress", a:"Harper Griffin"},
+
+  {t:"Believe in yourself", a:"Aiden Walker"},
+
+  {t:"Focus on growth", a:"Amelia Turner"},
+
+  {t:"Take initiative daily", a:"Elijah Bennett"},
+
+  {t:"Every effort matters", a:"Ella Morgan"},
+
+  {t:"Progress comes to the persistent", a:"James Griffin"},
+
+  {t:"Small steps lead to success", a:"Aria Walker"},
+
+  {t:"Let determination fuel your journey", a:"Benjamin Bennett"},
+
+  {t:"Courage turns obstacles into opportunities", a:"Victoria Morgan"},
+
+  {t:"Work consistently, succeed inevitably", a:"Samuel Turner"},
+
+  {t:"Strength grows with challenges", a:"Grace Bennett"},
+
+  {t:"Keep moving toward your goals", a:"Henry Walker"},
+
+  {t:"Take action without hesitation", a:"Lily Griffin"},
+
+  {t:"Let effort shape your results", a:"Gabriel Morgan"},
+
+  {t:"Every challenge strengthens you", a:"Stella Turner"},
+
+  {t:"Persistence leads to achievement", a:"Caleb Morgan"},
+
+  {t:"Focus on what you can do", a:"Zoe Bennett"},
+
+  {t:"Believe, act, and succeed", a:"Levi Walker"},
+
+  {t:"Hard work creates opportunity", a:"Audrey Griffin"},
+
+  {t:"Stay disciplined through setbacks", a:"Dylan Brooks"},
+
+  {t:"Progress comes from consistent effort", a:"Hazel Morgan"},
+
+  {t:"Let courage guide you", a:"Owen Turner"},
+
+  {t:"Small steps every day matter", a:"Grace Bennett"},
+
+  {t:"Take initiative to achieve goals", a:"Noah Walker"},
+
+  {t:"Strength grows with persistence", a:"Emma Griffin"},
+
+  {t:"Action turns effort into results", a:"Ava Morgan"},
+
+  {t:"Keep striving despite challenges", a:"Ethan Turner"},
+
+  {t:"Discipline and focus bring success", a:"Sophia Brooks"},
+
+  {t:"Every day is a chance to improve", a:"Mason Bennett"},
+
+  {t:"Let determination guide your actions", a:"Isabella Griffin"},
+
+  {t:"Push forward, never quit", a:"Lucas Walker"},
+
+  {t:"Believe in your journey", a:"Mia Morgan"},
+
+  {t:"Courage creates possibilities", a:"Logan Turner"},
+
+  {t:"Progress is built one step at a time", a:"Charlotte Bennett"},
+
+  {t:"Focus on your goals", a:"Harper Griffin"},
+
+  {t:"Strength comes from consistent effort", a:"Aiden Walker"},
+
+  {t:"Take action and move forward", a:"Amelia Turner"},
+
+  {t:"Every challenge is a lesson", a:"Elijah Bennett"},
+
+  {t:"Persistence turns effort into achievement", a:"Ella Morgan"},
+
+  {t:"Let effort guide your path", a:"James Griffin"},
+
+  {t:"Small actions build momentum", a:"Aria Walker"},
+
+  {t:"Stay committed, stay focused", a:"Benjamin Bennett"},
+
+  {t:"Hard work makes the difference", a:"Victoria Morgan"},
+
+  {t:"Keep pushing through adversity", a:"Samuel Turner"},
+
+  {t:"Believe in yourself and act", a:"Grace Bennett"},
+
+  {t:"Progress requires dedication", a:"Henry Walker"},
+
+  {t:"Focus fuels success", a:"Lily Griffin"},
+
+  {t:"Every step forward counts", a:"Gabriel Morgan"},
+
+  {t:"Take initiative and act", a:"Stella Turner"},
+
+  {t:"Let courage drive your effort", a:"Caleb Morgan"},
+
+  {t:"Persistence creates results", a:"Zoe Bennett"},
+
+  {t:"Work hard quietly, succeed loudly", a:"Levi Walker"},
+
+  {t:"Strength is built daily", a:"Audrey Griffin"},
+
+  {t:"Small victories lead to big wins", a:"Dylan Brooks"},
+
+  {t:"Action turns goals into achievements", a:"Hazel Morgan"},
+
+  {t:"Stay consistent through challenges", a:"Owen Turner"},
+
+  {t:"Believe in your ability", a:"Grace Bennett"},
+
+  {t:"Push yourself beyond limits", a:"Noah Walker"},
+
+  {t:"Let determination guide your journey", a:"Emma Griffin"},
+
+  {t:"Progress comes from effort", a:"Ava Morgan"},
+
+  {t:"Focus on growth every day", a:"Ethan Turner"},
+
+  {t:"Courage helps overcome fear", a:"Sophia Brooks"},
+
+  {t:"Hard work is the key", a:"Mason Bennett"},
+
+  {t:"Keep striving for excellence", a:"Isabella Griffin"},
+
+  {t:"Strength comes from action", a:"Lucas Walker"},
+
+  {t:"Take initiative toward success", a:"Mia Morgan"},
+
+  {t:"Persistence turns dreams into reality", a:"Logan Turner"},
+
+  {t:"Let focus drive your actions", a:"Charlotte Bennett"},
+
+  {t:"Every step is progress", a:"Harper Griffin"},
+
+  {t:"Believe in the power of effort", a:"Aiden Walker"},
+
+  {t:"Stay committed to your goals", a:"Amelia Turner"},
+
+  {t:"Small actions create big change", a:"Elijah Bennett"},
+
+  {t:"Courage leads to growth", a:"Ella Morgan"},
+
+  {t:"Hard work builds character", a:"James Griffin"},
+
+  {t:"Take action today, not tomorrow", a:"Aria Walker"},
+
+  {t:"Let determination shape your results", a:"Benjamin Bennett"},
+
+  {t:"Focused effort creates achievement", a:"Victoria Morgan"},
+
+  {t:"Keep moving forward", a:"Samuel Turner"},
+
+  {t:"Progress comes with persistence", a:"Grace Bennett"},
+
+  {t:"Strength grows with effort", a:"Henry Walker"},
+
+  {t:"Believe in yourself daily", a:"Lily Griffin"},
+
+  {t:"Push past fear to succeed", a:"Gabriel Morgan"},
+
+  {t:"Action creates opportunity", a:"Stella Turner"},
+
+  {t:"Every challenge is a chance", a:"Caleb Morgan"},
+
+  {t:"Stay consistent and disciplined", a:"Zoe Bennett"},
+
+  {t:"Small steps lead to progress", a:"Levi Walker"},
+
+  {t:"Let courage guide your path", a:"Audrey Griffin"},
+
+  {t:"Hard work produces results", a:"Dylan Brooks"},
+
+  {t:"Focus on what matters", a:"Hazel Morgan"},
+
+  {t:"Persistence leads to success", a:"Owen Turner"},
+
+  {t:"Take initiative and move forward", a:"Grace Bennett"},
+
+  {t:"Strength comes from determination", a:"Noah Walker"},
+
+  {t:"Progress requires effort", a:"Emma Griffin"},
+
+  {t:"Believe in your journey", a:"Ava Morgan"},
+
+  {t:"Every action counts", a:"Ethan Turner"},
+
+  {t:"Let focus fuel your progress", a:"Sophia Brooks"},
+
+  {t:"Keep striving despite challenges", a:"Mason Bennett"},
+
+  {t:"Small victories build momentum", a:"Isabella Griffin"},
+
+  {t:"Action turns effort into achievement", a:"Lucas Walker"},
+
+  {t:"Persistence creates growth", a:"Mia Morgan"},
+
+  {t:"Stay committed to your path", a:"Logan Turner"},
+
+  {t:"Courage overcomes obstacles", a:"Charlotte Bennett"},
+
+  {t:"Hard work shapes your future", a:"Harper Griffin"},
+
+  {t:"Take initiative to succeed", a:"Aiden Walker"},
+
+  {t:"Every day is a fresh start", a:"Amelia Turner"},
+
+  {t:"Strength grows from perseverance", a:"Elijah Bennett"},
+
+  {t:"Let determination guide your effort", a:"Ella Morgan"},
+
+  {t:"Focused action brings results", a:"James Griffin"},
+
+  {t:"Push beyond limits daily", a:"Aria Walker"},
+
+  {t:"Progress comes to those who act", a:"Benjamin Bennett"},
+
+  {t:"Believe, strive, and achieve", a:"Victoria Morgan"},
+
+  {t:"Small steps create lasting impact", a:"Samuel Turner"},
+
+  {t:"Stay disciplined for success", a:"Grace Bennett"},
+
+  {t:"Courage turns dreams into reality", a:"Henry Walker"},
+
+  {t:"Hard work compounds over time", a:"Lily Griffin"},
+
+  {t:"Take action without delay", a:"Gabriel Morgan"},
+
+  {t:"Keep moving forward no matter what", a:"Stella Turner"},
+
+  {t:"Every effort brings you closer to your dreams", a:"Liam Brooks"},
+
+  {t:"Push forward, no matter the obstacles", a:"Olivia Bennett"},
+
+  {t:"Strength grows when you face challenges", a:"Noah Turner"},
+
+  {t:"Let action guide your success", a:"Emma Morgan"},
+
+  {t:"Focus on what you can achieve", a:"Ava Griffin"},
+
+  {t:"Persistence transforms goals into accomplishments", a:"Ethan Walker"},
+
+  {t:"Small steps create big changes", a:"Sophia Turner"},
+
+  {t:"Courage leads to extraordinary results", a:"Mason Bennett"},
+
+  {t:"Work hard, stay consistent", a:"Isabella Morgan"},
+
+  {t:"Let determination shape your destiny", a:"Lucas Griffin"},
+
+  {t:"Believe in your inner power", a:"Mia Walker"},
+
+  {t:"Action conquers fear", a:"Logan Turner"},
+
+  {t:"Keep moving forward every day", a:"Charlotte Bennett"},
+
+  {t:"Progress comes to the persistent", a:"Harper Morgan"},
+
+  {t:"Discipline turns dreams into reality", a:"Aiden Griffin"},
+
+  {t:"Take initiative and lead the way", a:"Amelia Walker"},
+
+  {t:"Every challenge strengthens you", a:"Elijah Turner"},
+
+  {t:"Stay committed and focused", a:"Ella Bennett"},
+
+  {t:"Hard work beats excuses", a:"James Morgan"},
+
+  {t:"Let effort guide your journey", a:"Aria Griffin"},
+
+  {t:"Small victories lead to greater achievements", a:"Benjamin Walker"},
+
+  {t:"Focus on solutions, not problems", a:"Victoria Turner"},
+
+  {t:"Keep striving, even when tired", a:"Samuel Bennett"},
+
+  {t:"Courage helps you overcome", a:"Grace Morgan"},
+
+  {t:"Work quietly, succeed loudly", a:"Henry Griffin"},
+
+  {t:"Action is the first step to success", a:"Lily Walker"},
+
+  {t:"Progress begins with effort", a:"Gabriel Turner"},
+
+  {t:"Let perseverance fuel your growth", a:"Stella Bennett"},
+
+  {t:"Believe in what you can achieve", a:"Caleb Morgan"},
+
+  {t:"Stay patient, stay persistent", a:"Zoe Griffin"},
+
+  {t:"Strength is built one step at a time", a:"Levi Walker"},
+
+  {t:"Take bold action every day", a:"Audrey Turner"},
+
+  {t:"Hard work shapes your future", a:"Dylan Bennett"},
+
+  {t:"Focused effort brings results", a:"Hazel Morgan"},
+
+  {t:"Keep learning, keep evolving", a:"Owen Griffin"},
+
+  {t:"Let courage guide your actions", a:"Grace Walker"},
+
+  {t:"Every small step counts", a:"Noah Turner"},
+
+  {t:"Action creates momentum", a:"Emma Bennett"},
+
+  {t:"Persistence conquers challenges", a:"Ava Morgan"},
+
+  {t:"Your journey builds your strength", a:"Ethan Griffin"},
+
+  {t:"Discipline drives accomplishment", a:"Sophia Walker"},
+
+  {t:"Take initiative and move forward", a:"Mason Turner"},
+
+  {t:"Progress comes through consistent effort", a:"Isabella Bennett"},
+
+  {t:"Believe in your potential", a:"Lucas Morgan"},
+
+  {t:"Strength grows through perseverance", a:"Mia Griffin"},
+
+  {t:"Keep pushing toward your goals", a:"Logan Walker"},
+
+  {t:"Every effort matters", a:"Charlotte Turner"},
+
+  {t:"Let determination lead you", a:"Harper Bennett"},
+
+  {t:"Small actions produce big results", a:"Aiden Morgan"},
+
+  {t:"Courage is taking the first step", a:"Amelia Griffin"},
+
+  {t:"Stay committed to your dreams", a:"Elijah Walker"},
+
+  {t:"Hard work brings achievement", a:"Ella Turner"},
+
+  {t:"Focus on your priorities", a:"James Bennett"},
+
+  {t:"Take action, see results", a:"Aria Morgan"},
+
+  {t:"Persistence turns effort into success", a:"Benjamin Griffin"},
+
+  {t:"Believe in progress daily", a:"Victoria Walker"},
+
+  {t:"Every challenge is a learning opportunity", a:"Samuel Turner"},
+
+  {t:"Strength is earned through action", a:"Grace Bennett"},
+
+  {t:"Push forward despite fear", a:"Henry Morgan"},
+
+  {t:"Small victories create lasting impact", a:"Lily Griffin"},
+
+  {t:"Let effort define your path", a:"Gabriel Walker"},
+
+  {t:"Focus fuels accomplishment", a:"Stella Turner"},
+
+  {t:"Take responsibility for your growth", a:"Caleb Bennett"},
+
+  {t:"Action produces outcomes", a:"Zoe Morgan"},
+
+  {t:"Progress comes to those who act", a:"Levi Griffin"},
+
+  {t:"Keep striving, never settle", a:"Audrey Walker"},
+
+  {t:"Courage transforms challenges", a:"Dylan Turner"},
+
+  {t:"Work hard, achieve more", a:"Hazel Bennett"},
+
+  {t:"Believe in yourself always", a:"Owen Morgan"},
+
+  {t:"Every step forward counts", a:"Grace Griffin"},
+
+  {t:"Let determination guide you", a:"Noah Walker"},
+
+  {t:"Strength grows through persistence", a:"Emma Turner"},
+
+  {t:"Take initiative to reach your goals", a:"Ava Bennett"},
+
+  {t:"Hard work creates opportunities", a:"Ethan Morgan"},
+
+  {t:"Focus on what you can control", a:"Sophia Griffin"},
+
+  {t:"Small efforts lead to big victories", a:"Mason Walker"},
+
+  {t:"Courage helps you move forward", a:"Isabella Turner"},
+
+  {t:"Keep progressing every day", a:"Lucas Bennett"},
+
+  {t:"Action creates possibility", a:"Mia Morgan"},
+
+  {t:"Stay disciplined and focused", a:"Logan Griffin"},
+
+  {t:"Believe in your journey", a:"Charlotte Walker"},
+
+  {t:"Let persistence guide your path", a:"Harper Turner"},
+
+  {t:"Every challenge strengthens your resolve", a:"Aiden Bennett"},
+
+  {t:"Take bold steps consistently", a:"Amelia Morgan"},
+
+  {t:"Progress requires effort and focus", a:"Elijah Griffin"},
+
+  {t:"Strength grows with every attempt", a:"Ella Walker"},
+
+  {t:"Keep moving, never quit", a:"James Turner"},
+
+  {t:"Focused action leads to success", a:"Aria Bennett"},
+
+  {t:"Hard work produces results", a:"Benjamin Morgan"},
+
+  {t:"Believe in your ability", a:"Victoria Griffin"},
+
+  {t:"Every effort builds your future", a:"Samuel Walker"},
+
+  {t:"Let courage drive your actions", a:"Grace Turner"},
+
+  {t:"Small victories lead to great outcomes", a:"Henry Bennett"},
+
+  {t:"Take initiative and act", a:"Lily Morgan"},
+
+  {t:"Persistence shapes success", a:"Gabriel Griffin"},
+
+  {t:"Work diligently, achieve greatly", a:"Stella Walker"},
+
+  {t:"Stay consistent and motivated", a:"Caleb Turner"},
+
+  {t:"Progress comes one step at a time", a:"Zoe Bennett"},
+
+  {t:"Believe in yourself and your potential", a:"Levi Morgan"},
+
+  {t:"Let effort guide your success", a:"Audrey Griffin"},
+
+  {t:"Courage empowers growth", a:"Dylan Walker"},
+
+  {t:"Take action toward your goals", a:"Hazel Turner"},
+
+  {t:"Focused effort transforms dreams", a:"Owen Bennett"},
+
+  {t:"Small steps create lasting change", a:"Grace Morgan"},
+
+  {t:"Strength is built through consistency", a:"Noah Griffin"},
+
+  {t:"Keep pushing, never stop", a:"Emma Walker"},
+
+  {t:"Persistence turns challenges into triumph", a:"Ava Turner"},
+
+  {t:"Hard work defines achievement", a:"Ethan Bennett"},
+
+  {t:"Believe in your dreams", a:"Sophia Morgan"},
+
+  {t:"Every day is a chance to progress", a:"Mason Griffin"},
+
+  {t:"Let determination fuel your actions", a:"Isabella Walker"},
+
+  {t:"Take initiative, create results", a:"Lucas Turner"},
+
+  {t:"Focus on solutions, not problems", a:"Mia Bennett"},
+
+  {t:"Action brings accomplishment", a:"Logan Morgan"},
+
+  {t:"Courage is the foundation of success", a:"Charlotte Griffin"},
+
+  {t:"Small efforts produce big wins", a:"Harper Walker"},
+
+  {t:"Stay committed to your path", a:"Aiden Turner"},
+
+  {t:"Strength grows from perseverance", a:"Amelia Bennett"},
+
+  {t:"Keep striving for greatness", a:"Elijah Morgan"},
+
+  {t:"Discipline turns dreams into reality", a:"Ella Griffin"},
+
+  {t:"Believe in the power of action", a:"James Walker"},
+
+  {t:"Every step forward matters", a:"Aria Turner"},
+
+  {t:"Persistence leads to progress", a:"Benjamin Bennett"},
+
+  {t:"Take bold steps daily", a:"Victoria Morgan"},
+
+  {t:"Focus on growth and improvement", a:"Samuel Griffin"},
+
+  {t:"Hard work creates opportunity", a:"Grace Walker"},
+
+  {t:"Courage drives achievement", a:"Henry Turner"},
+
+  {t:"Stay motivated, stay consistent", a:"Lily Bennett"},
+
+  {t:"Progress comes from effort", a:"Gabriel Morgan"},
+
+  {t:"Let determination shape your journey", a:"Stella Griffin"},
+
+  {t:"Take initiative and move forward", a:"Caleb Walker"},
+
+  {t:"Small victories build momentum", a:"Zoe Turner"},
+
+  {t:"Strength is earned through effort", a:"Levi Bennett"},
+
+  {t:"Keep pushing, keep growing", a:"Audrey Morgan"},
+
+  {t:"Action turns dreams into reality", a:"Dylan Griffin"},
+
+  {t:"Every challenge is a chance to improve", a:"Hazel Walker"},
+
+  {t:"Focus fuels your success", a:"Owen Turner"},
+
+  {t:"Believe in your potential and act", a:"Grace Bennett"},
+
+  {t:"Progress is achieved through persistence", a:"Noah Morgan"},
+
+  {t:"Let courage guide your efforts", a:"Emma Griffin"},
+
+  {t:"Take small steps consistently", a:"Ava Walker"},
+
+  {t:"Hard work produces lasting results", a:"Ethan Turner"},
+
+  {t:"Strength grows through challenges", a:"Sophia Bennett"},
+
+  {t:"Keep striving every day", a:"Mason Morgan"},
+
+  {t:"Focused effort leads to achievement", a:"Isabella Griffin"},
+
+  {t:"Believe, act, and accomplish", a:"Lucas Walker"},
+
+  {t:"Small actions create great outcomes", a:"Mia Turner"},
+
+  {t:"Persistence overcomes obstacles", a:"Logan Bennett"},
+
+  {t:"Take initiative and succeed", a:"Charlotte Morgan"},
+
+  {t:"Let determination drive your actions", a:"Harper Griffin"},
+
+  {t:"Every effort brings you closer to success", a:"Aiden Walker"},
+
+  {t:"Focus on progress, not perfection", a:"Amelia Turner"},
+
+  {t:"Courage turns fear into action", a:"Elijah Bennett"},
+
+  {t:"Keep moving forward without hesitation", a:"Ella Morgan"},
+
+  {t:"Strength grows through perseverance", a:"James Griffin"},
+
+  {t:"Let determination guide your journey", a:"Aria Walker"},
+
+  {t:"Small steps create lasting change", a:"Benjamin Bennett"},
+
+  {t:"Take initiative to achieve greatness", a:"Victoria Morgan"},
+
+  {t:"Hard work beats luck every time", a:"Samuel Griffin"},
+
+  {t:"Believe in your ability to succeed", a:"Grace Walker"},
+
+  {t:"Persistence builds momentum", a:"Henry Turner"},
+
+  {t:"Focus fuels accomplishment", a:"Lily Bennett"},
+
+  {t:"Action transforms dreams into reality", a:"Gabriel Morgan"},
+
+  {t:"Keep striving despite obstacles", a:"Stella Griffin"},
+
+  {t:"Let courage guide your path", a:"Caleb Walker"},
+
+  {t:"Every challenge teaches resilience", a:"Zoe Turner"},
+
+  {t:"Strength is earned through effort", a:"Levi Bennett"},
+
+  {t:"Take bold action toward your goals", a:"Audrey Morgan"},
+
+  {t:"Progress comes from consistent effort", a:"Dylan Griffin"},
+
+  {t:"Stay committed and disciplined", a:"Hazel Walker"},
+
+  {t:"Believe in your journey", a:"Owen Turner"},
+
+  {t:"Small victories lead to major achievements", a:"Grace Bennett"},
+
+  {t:"Hard work creates opportunity", a:"Noah Morgan"},
+
+  {t:"Let determination shape your results", a:"Emma Griffin"},
+
+  {t:"Focus on what matters most", a:"Ava Walker"},
+
+  {t:"Every step forward counts", a:"Ethan Turner"},
+
+  {t:"Courage empowers growth", a:"Sophia Bennett"},
+
+  {t:"Keep pushing beyond limits", a:"Mason Morgan"},
+
+  {t:"Take initiative and act", a:"Isabella Griffin"},
+
+  {t:"Persistence turns effort into success", a:"Lucas Walker"},
+
+  {t:"Strength grows with every challenge", a:"Mia Turner"},
+
+  {t:"Focused effort brings results", a:"Logan Bennett"},
+
+  {t:"Believe, act, and achieve", a:"Charlotte Morgan"},
+
+  {t:"Hard work defines your future", a:"Harper Griffin"},
+
+  {t:"Let action guide your path", a:"Aiden Walker"},
+
+  {t:"Every challenge strengthens you", a:"Amelia Turner"},
+
+  {t:"Small steps make a big impact", a:"Elijah Bennett"},
+
+  {t:"Stay consistent, stay focused", a:"Ella Morgan"},
+
+  {t:"Progress comes to those who act", a:"James Griffin"},
+
+  {t:"Take responsibility for your growth", a:"Aria Walker"},
+
+  {t:"Courage drives achievement", a:"Benjamin Bennett"},
+
+  {t:"Keep striving every day", a:"Victoria Morgan"},
+
+  {t:"Action produces results", a:"Samuel Griffin"},
+
+  {t:"Let determination lead the way", a:"Grace Walker"},
+
+  {t:"Strength is built one step at a time", a:"Henry Turner"},
+
+  {t:"Focus on growth, not comparison", a:"Lily Bennett"},
+
+  {t:"Persistence overcomes obstacles", a:"Gabriel Morgan"},
+
+  {t:"Take initiative daily", a:"Stella Griffin"},
+
+  {t:"Small efforts create lasting outcomes", a:"Caleb Walker"},
+
+  {t:"Believe in your potential", a:"Zoe Turner"},
+
+  {t:"Hard work leads to success", a:"Levi Bennett"},
+
+  {t:"Keep moving forward relentlessly", a:"Audrey Morgan"},
+
+  {t:"Courage creates opportunity", a:"Dylan Griffin"},
+
+  {t:"Every effort counts", a:"Hazel Walker"},
+
+  {t:"Let focus guide your actions", a:"Owen Turner"},
+
+  {t:"Progress is earned through effort", a:"Grace Bennett"},
+
+  {t:"Take bold steps consistently", a:"Noah Morgan"},
+
+  {t:"Strength grows through persistence", a:"Emma Griffin"},
+
+  {t:"Focused action produces results", a:"Ava Walker"},
+
+  {t:"Believe in your dreams", a:"Ethan Turner"},
+
+  {t:"Small victories build momentum", a:"Sophia Bennett"},
+
+  {t:"Action turns effort into accomplishment", a:"Mason Morgan"},
+
+  {t:"Keep striving despite challenges", a:"Isabella Griffin"},
+
+  {t:"Let determination drive your progress", a:"Lucas Walker"},
+
+  {t:"Hard work compounds into achievement", a:"Mia Turner"},
+
+  {t:"Every step forward matters", a:"Logan Bennett"},
+
+  {t:"Persistence fuels success", a:"Charlotte Morgan"},
+
+  {t:"Take initiative and lead", a:"Harper Griffin"},
+
+  {t:"Courage empowers you to act", a:"Aiden Walker"},
+
+  {t:"Focus on solutions, not problems", a:"Amelia Turner"},
+
+  {t:"Strength grows from facing adversity", a:"Elijah Bennett"},
+
+  {t:"Keep learning, keep improving", a:"Ella Morgan"},
+
+  {t:"Believe in yourself every day", a:"James Griffin"},
+
+  {t:"Action creates momentum", a:"Aria Walker"},
+
+  {t:"Let determination shape your destiny", a:"Benjamin Bennett"},
+
+  {t:"Progress comes through consistent action", a:"Victoria Morgan"},
+
+  {t:"Hard work beats excuses", a:"Samuel Griffin"},
+
+  {t:"Take initiative toward your goals", a:"Grace Walker"},
+
+  {t:"Courage starts with showing up", a:"Henry Turner"},
+
+  {t:"Small steps every day matter", a:"Lily Bennett"},
+
+  {t:"Keep striving, never settle", a:"Gabriel Morgan"},
+
+  {t:"Focused effort brings achievement", a:"Stella Griffin"},
+
+  {t:"Strength is earned, not given", a:"Caleb Walker"},
+
+  {t:"Every challenge is an opportunity", a:"Zoe Turner"},
+
+  {t:"Persistence shapes your future", a:"Levi Bennett"},
+
+  {t:"Let action guide your success", a:"Audrey Morgan"},
+
+  {t:"Hard work turns dreams into reality", a:"Dylan Griffin"},
+
+  {t:"Believe in progress, not perfection", a:"Hazel Walker"},
+
+  {t:"Take bold steps toward your goals", a:"Owen Turner"},
+
+  {t:"Focus on what you can control", a:"Grace Bennett"},
+
+  {t:"Small victories create lasting results", a:"Noah Morgan"},
+
+  {t:"Courage drives growth", a:"Emma Griffin"},
+
+  {t:"Keep moving forward consistently", a:"Ava Walker"},
+
+  {t:"Strength grows with effort", a:"Ethan Turner"},
+
+  {t:"Persistence creates opportunity", a:"Sophia Bennett"},
+
+  {t:"Action leads to accomplishment", a:"Mason Morgan"},
+
+  {t:"Let determination fuel your journey", a:"Isabella Griffin"},
+
+  {t:"Hard work builds resilience", a:"Lucas Walker"},
+
+  {t:"Every step forward counts", a:"Mia Turner"},
+
+  {t:"Believe, act, and succeed", a:"Logan Bennett"},
+
+  {t:"Focus fuels progress", a:"Charlotte Morgan"},
+
+  {t:"Take initiative, make it happen", a:"Harper Griffin"},
+
+  {t:"Small actions lead to big change", a:"Aiden Walker"},
+
+  {t:"Courage empowers progress", a:"Amelia Turner"},
+
+  {t:"Keep striving daily", a:"Elijah Bennett"},
+
+  {t:"Strength is built through perseverance", a:"Ella Morgan"},
+
+  {t:"Persistence turns challenges into growth", a:"James Griffin"},
+
+  {t:"Let focus guide your actions", a:"Aria Walker"},
+
+  {t:"Hard work produces results", a:"Benjamin Bennett"},
+
+  {t:"Every effort moves you forward", a:"Victoria Morgan"},
+
+  {t:"Take bold action", a:"Samuel Griffin"},
+
+  {t:"Believe in your journey", a:"Grace Walker"},
+
+  {t:"Progress comes one step at a time", a:"Henry Turner"},
+
+  {t:"Courage creates momentum", a:"Lily Bennett"},
+
+  {t:"Keep learning and evolving", a:"Gabriel Morgan"},
+
+  {t:"Focused effort drives success", a:"Stella Griffin"},
+
+  {t:"Small victories build confidence", a:"Caleb Walker"},
+
+  {t:"Strength grows with every attempt", a:"Zoe Turner"},
+
+  {t:"Take initiative and achieve", a:"Levi Bennett"},
+
+  {t:"Persistence leads to accomplishment", a:"Audrey Morgan"},
+
+  {t:"Hard work defines achievement", a:"Dylan Griffin"},
+
+  {t:"Let determination guide you", a:"Hazel Walker"},
+
+  {t:"Every challenge strengthens resilience", a:"Owen Turner"},
+
+  {t:"Believe in your potential daily", a:"Grace Bennett"},
+
+  {t:"Small steps compound into big results", a:"Noah Morgan"},
+
+  {t:"Courage empowers action", a:"Emma Griffin"},
+
+  {t:"Focus on growth constantly", a:"Ava Walker"},
+
+  {t:"Strength is forged in adversity", a:"Ethan Turner"},
+
+  {t:"Persistence shapes success", a:"Sophia Bennett"},
+
+  {t:"Take bold steps toward improvement", a:"Mason Morgan"},
+
+  {t:"Keep moving forward relentlessly", a:"Isabella Griffin"},
+
+  {t:"Let action guide your effort", a:"Lucas Walker"},
+
+  {t:"Hard work builds character", a:"Mia Turner"},
+
+  {t:"Every step counts", a:"Logan Bennett"},
+
+  {t:"Believe in yourself consistently", a:"Charlotte Morgan"},
+
+  {t:"Focused effort creates achievement", a:"Harper Griffin"},
+
+  {t:"Small actions matter", a:"Aiden Walker"},
+
+  {t:"Courage drives perseverance", a:"Amelia Turner"},
+
+  {t:"Progress is earned daily", a:"Elijah Bennett"},
+
+  {t:"Strength grows through consistent effort", a:"Ella Morgan"},
+
+  {t:"Take initiative, stay disciplined", a:"James Griffin"},
+
+  {t:"Persistence leads to results", a:"Aria Walker"},
+
+  {t:"Let determination shape your path", a:"Benjamin Bennett"},
+
+  {t:"Hard work produces opportunity", a:"Victoria Morgan"},
+
+  {t:"Keep striving toward your goals", a:"Samuel Griffin"},
+
+  {t:"Focus on solutions, not fear", a:"Grace Walker"},
+
+  {t:"Small victories lead to success", a:"Henry Turner"},
+
+  {t:"Believe in your ability", a:"Lily Bennett"},
+
+  {t:"Courage turns effort into accomplishment", a:"Gabriel Morgan"},
+
+  {t:"Take action every day", a:"Stella Griffin"},
+
+  {t:"Progress comes to those who act", a:"Caleb Walker"},
+
+  {t:"Take initiative and lead your life", a:"Zoe Turner"},
+
+  {t:"Strength grows through persistence", a:"Levi Bennett"},
+
+  {t:"Focused effort produces results", a:"Audrey Morgan"},
+
+  {t:"Believe in your dreams daily", a:"Dylan Griffin"},
+
+  {t:"Hard work turns effort into success", a:"Hazel Walker"},
+
+  {t:"Courage empowers achievement", a:"Owen Turner"},
+
+  {t:"Keep moving forward every day", a:"Grace Bennett"},
+
+  {t:"Small steps lead to big accomplishments", a:"Noah Morgan"},
+
+  {t:"Action fuels progress", a:"Emma Griffin"},
+
+  {t:"Let determination guide your path", a:"Ava Walker"},
+
+  {t:"Persistence creates opportunity", a:"Ethan Turner"},
+
+  {t:"Focus on growth, not setbacks", a:"Sophia Bennett"},
+
+  {t:"Take bold action toward your goals", a:"Mason Morgan"},
+
+  {t:"Strength is built through effort", a:"Isabella Griffin"},
+
+  {t:"Keep striving for improvement", a:"Lucas Walker"},
+
+  {t:"Hard work defines character", a:"Mia Turner"},
+
+  {t:"Believe in your ability to succeed", a:"Logan Bennett"},
+
+  {t:"Every step forward matters", a:"Charlotte Morgan"},
+
+  {t:"Courage drives perseverance", a:"Harper Griffin"},
+
+  {t:"Small victories create momentum", a:"Aiden Walker"},
+
+  {t:"Take initiative consistently", a:"Amelia Turner"},
+
+  {t:"Focused effort leads to achievement", a:"Elijah Bennett"},
+
+  {t:"Strength grows with every challenge", a:"Ella Morgan"},
+
+  {t:"Let action guide your success", a:"James Griffin"},
+
+  {t:"Persistence turns goals into reality", a:"Aria Walker"},
+
+  {t:"Hard work compounds over time", a:"Benjamin Bennett"},
+
+  {t:"Keep pushing beyond limits", a:"Victoria Morgan"},
+
+  {t:"Believe in yourself and your journey", a:"Samuel Griffin"},
+
+  {t:"Progress comes from dedication", a:"Grace Walker"},
+
+  {t:"Courage helps you move forward", a:"Henry Turner"},
+
+  {t:"Small steps create lasting change", a:"Lily Bennett"},
+
+  {t:"Take bold steps daily", a:"Gabriel Morgan"},
+
+  {t:"Focus fuels accomplishment", a:"Stella Griffin"},
+
+  {t:"Strength is earned through perseverance", a:"Caleb Walker"},
+
+  {t:"Every challenge is an opportunity", a:"Zoe Turner"},
+
+  {t:"Persistence leads to success", a:"Levi Bennett"},
+
+  {t:"Let determination guide your efforts", a:"Audrey Morgan"},
+
+  {t:"Hard work produces results", a:"Dylan Griffin"},
+
+  {t:"Keep striving, never quit", a:"Hazel Walker"},
+
+  {t:"Believe in your potential", a:"Owen Turner"},
+
+  {t:"Small victories build confidence", a:"Grace Bennett"},
+
+  {t:"Take action and move forward", a:"Noah Morgan"},
+
+  {t:"Focused effort drives success", a:"Emma Griffin"},
+
+  {t:"Courage empowers growth", a:"Ava Walker"},
+
+  {t:"Strength grows through consistent effort", a:"Ethan Turner"},
+
+  {t:"Persistence creates achievement", a:"Sophia Bennett"},
+
+  {t:"Let action guide your journey", a:"Mason Morgan"},
+
+  {t:"Hard work turns dreams into reality", a:"Isabella Griffin"},
+
+  {t:"Every step forward counts", a:"Lucas Walker"},
+
+  {t:"Believe, act, and accomplish", a:"Mia Turner"},
+
+  {t:"Small actions lead to big results", a:"Logan Bennett"},
+
+  {t:"Take initiative toward your goals", a:"Charlotte Morgan"},
+
+  {t:"Courage drives achievement", a:"Harper Griffin"},
+
+  {t:"Focus on what you can control", a:"Aiden Walker"},
+
+  {t:"Strength grows with every effort", a:"Amelia Turner"},
+
+  {t:"Persistence shapes your future", a:"Elijah Bennett"},
+
+  {t:"Keep moving forward relentlessly", a:"Ella Morgan"},
+
+  {t:"Hard work creates opportunity", a:"James Griffin"},
+
+  {t:"Let determination fuel progress", a:"Aria Walker"},
+
+  {t:"Every challenge strengthens resilience", a:"Benjamin Bennett"},
+
+  {t:"Focused effort brings success", a:"Victoria Morgan"},
+
+  {t:"Small victories lead to greater outcomes", a:"Samuel Griffin"},
+
+  {t:"Take bold steps consistently", a:"Grace Walker"},
+
+  {t:"Courage empowers you to act", a:"Henry Turner"},
+
+  {t:"Keep striving for excellence", a:"Lily Bennett"},
+
+  {t:"Hard work builds character", a:"Gabriel Morgan"},
+
+  {t:"Progress comes one step at a time", a:"Stella Griffin"},
+
+  {t:"Believe in your ability", a:"Caleb Walker"},
+
+  {t:"Every effort counts", a:"Zoe Turner"},
+
+  {t:"Persistence turns obstacles into opportunities", a:"Levi Bennett"},
+
+  {t:"Focus on growth daily", a:"Audrey Morgan"},
+
+  {t:"Strength is earned through effort", a:"Dylan Griffin"},
+
+  {t:"Take initiative and succeed", a:"Hazel Walker"},
+
+  {t:"Small steps create lasting impact", a:"Owen Turner"},
+
+  {t:"Hard work defines achievement", a:"Grace Bennett"},
+
+  {t:"Courage drives progress", a:"Noah Morgan"},
+
+  {t:"Keep striving every day", a:"Emma Griffin"},
+
+  {t:"Let determination guide your actions", a:"Ava Walker"},
+
+  {t:"Persistence fuels success", a:"Ethan Turner"},
+
+  {t:"Focused effort produces results", a:"Sophia Bennett"},
+
+  {t:"Strength grows through challenges", a:"Mason Morgan"},
+
+  {t:"Take bold steps toward improvement", a:"Isabella Griffin"},
+
+  {t:"Every challenge is a chance to grow", a:"Lucas Walker"},
+
+  {t:"Hard work compounds over time", a:"Mia Turner"},
+
+  {t:"Small victories build momentum", a:"Logan Bennett"},
+
+  {t:"Believe in yourself consistently", a:"Charlotte Morgan"},
+
+  {t:"Courage creates opportunity", a:"Harper Griffin"},
+
+  {t:"Focus on what matters", a:"Aiden Walker"},
+
+  {t:"Take action and move forward", a:"Amelia Turner"},
+
+  {t:"Strength grows with every attempt", a:"Elijah Bennett"},
+
+  {t:"Persistence shapes achievement", a:"Ella Morgan"},
+
+  {t:"Keep moving, never settle", a:"James Griffin"},
+
+  {t:"Hard work turns effort into success", a:"Aria Walker"},
+
+  {t:"Small steps every day count", a:"Benjamin Bennett"},
+
+  {t:"Let determination guide your progress", a:"Victoria Morgan"},
+
+  {t:"Focused action creates results", a:"Samuel Griffin"},
+
+  {t:"Courage empowers perseverance", a:"Grace Walker"},
+
+  {t:"Take initiative daily", a:"Henry Turner"},
+
+  {t:"Strength is built one step at a time", a:"Lily Bennett"},
+
+  {t:"Keep striving despite setbacks", a:"Gabriel Morgan"},
+
+  {t:"Every effort shapes your future", a:"Stella Griffin"},
+
+  {t:"Persistence drives success", a:"Caleb Walker"},
+
+  {t:"Hard work produces lasting results", a:"Zoe Turner"},
+
+  {t:"Small victories lead to achievement", a:"Levi Bennett"},
+
+  {t:"Believe in your potential daily", a:"Audrey Morgan"},
+
+  {t:"Courage turns fear into action", a:"Dylan Griffin"},
+
+  {t:"Take bold steps consistently", a:"Hazel Walker"},
+
+  {t:"Focus on growth and improvement", a:"Owen Turner"},
+
+  {t:"Strength grows through persistence", a:"Grace Bennett"},
+
+  {t:"Keep moving forward every day", a:"Noah Morgan"},
+
+  {t:"Hard work defines your character", a:"Emma Griffin"},
+
+  {t:"Small actions create big changes", a:"Ava Walker"},
+
+  {t:"Persistence transforms effort into results", a:"Ethan Turner"},
+
+  {t:"Let determination guide your journey", a:"Sophia Bennett"},
+
+  {t:"Courage drives accomplishment", a:"Mason Morgan"},
+
+  {t:"Take initiative toward your dreams", a:"Isabella Griffin"},
+
+  {t:"Focused effort produces success", a:"Lucas Walker"},
+
+  {t:"Every step forward matters", a:"Mia Turner"},
+
+  {t:"Believe, act, and achieve", a:"Logan Bennett"},
+
+  {t:"Hard work builds resilience", a:"Charlotte Morgan"},
+
+  {t:"Keep striving, never quit", a:"Harper Griffin"},
+
+  {t:"Strength grows with effort", a:"Aiden Walker"},
+
+  {t:"Small victories create momentum", a:"Amelia Turner"},
+
+  {t:"Take action every day", a:"Elijah Bennett"},
+
+  {t:"Focus fuels achievement", a:"Ella Morgan"},
+
+  {t:"Courage empowers growth", a:"James Griffin"},
+
+  {t:"Persistence leads to progress", a:"Aria Walker"},
+
+  {t:"Hard work creates opportunity", a:"Benjamin Bennett"},
+
+  {t:"Let determination guide your path", a:"Victoria Morgan"},
+
+  {t:"Every challenge strengthens you", a:"Samuel Griffin"},
+
+  {t:"Focused effort turns dreams into reality", a:"Grace Walker"},
+
+  {t:"Small steps build lasting success", a:"Henry Turner"},
+
+  {t:"Believe in yourself and act", a:"Lily Bennett"},
+
+  {t:"Strength is earned through consistency", a:"Gabriel Morgan"},
+
+  {t:"Take initiative and move forward", a:"Stella Griffin"},
+
+  {t:"Persistence turns goals into achievement", a:"Caleb Walker"},
+
+  {t:"Hard work produces results", a:"Zoe Turner"},
+
+  {t:"Courage drives progress", a:"Levi Bennett"},
+
+  {t:"Keep striving for excellence", a:"Audrey Morgan"},
+
+  {t:"Every effort counts toward success", a:"Dylan Griffin"},
+
+  {t:"Let determination fuel your actions", a:"Hazel Walker"},
+
+  {t:"Focus on what you can achieve", a:"Owen Turner"},
+
+  {t:"Small victories create big outcomes", a:"Grace Bennett"},
+
+  {t:"Strength grows with every challenge", a:"Noah Morgan"},
+
+  {t:"Take bold steps daily", a:"Emma Griffin"},
+
+  {t:"Hard work compounds over time", a:"Ava Walker"},
+
+  {t:"Believe in your potential consistently", a:"Ethan Turner"},
+
+  {t:"Courage empowers action", a:"Sophia Bennett"},
+
+  {t:"Keep moving forward relentlessly", a:"Mason Morgan"},
+
+  {t:"Focused effort brings results", a:"Isabella Griffin"},
+
+  {t:"Every step forward matters", a:"Lucas Walker"},
+
+  {t:"Persistence shapes your future", a:"Mia Turner"},
+
+  {t:"Take initiative, make it happen", a:"Logan Bennett"},
+
+  {t:"Strength grows through action", a:"Charlotte Morgan"},
+
+  {t:"Small actions create lasting impact", a:"Harper Griffin"},
+
+  {t:"Hard work turns effort into achievement", a:"Aiden Walker"},
+
+  {t:"Believe in yourself daily", a:"Amelia Turner"},
+
+  {t:"Courage drives perseverance", a:"Elijah Bennett"},
+
+  {t:"Focus on growth constantly", a:"Ella Morgan"},
+
+  {t:"Persistence fuels success", a:"James Griffin"},
+
+  {t:"Every challenge is an opportunity", a:"Aria Walker"},
+
+  {t:"Take bold steps toward improvement", a:"Benjamin Bennett"},
+
+  {t:"Strength is built one step at a time", a:"Victoria Morgan"},
+
+  {t:"Keep striving every day", a:"Samuel Griffin"},
+
+  {t:"Hard work defines achievement", a:"Grace Walker"},
+
+  {t:"Small victories build momentum", a:"Henry Turner"},
+
+  {t:"Believe, act, and succeed", a:"Lily Bennett"},
+
+  {t:"Courage creates opportunity", a:"Gabriel Morgan"},
+
+  {t:"Take initiative consistently", a:"Stella Griffin"},
+
+  {t:"Focused effort leads to success", a:"Caleb Walker"},
+
+  {t:"Every effort moves you forward", a:"Zoe Turner"},
+
+  {t:"Persistence turns obstacles into growth", a:"Levi Bennett"},
+
+  {t:"Strength grows through challenges", a:"Audrey Morgan"},
+
+  {t:"Hard work produces lasting results", a:"Dylan Griffin"},
+
+  {t:"Keep moving forward consistently", a:"Hazel Walker"},
+
+  {t:"Small steps lead to accomplishment", a:"Owen Turner"},
+
+  {t:"Believe in your journey", a:"Grace Bennett"},
+
+  {t:"Courage empowers progress", a:"Noah Morgan"},
+
+  {t:"Take action toward your goals", a:"Emma Griffin"},
+
+  {t:"Focus fuels achievement", a:"Ava Walker"},
+
+  {t:"Persistence creates opportunity", a:"Ethan Turner"},
+
+  {t:"Strength is earned through effort", a:"Sophia Bennett"},
+
+  {t:"Every challenge teaches resilience", a:"Mason Morgan"},
+
+  {t:"Hard work compounds into success", a:"Isabella Griffin"},
+
+  {t:"Let determination guide your actions", a:"Lucas Walker"},
+
+  {t:"Keep striving despite setbacks", a:"Mia Turner"},
+
+  {t:"Small victories create lasting impact", a:"Logan Bennett"},
+
+  {t:"Take bold steps toward your dreams", a:"Charlotte Morgan"},
+
+  {t:"Focus on growth every day", a:"Harper Griffin"},
+
+  {t:"Courage drives accomplishment", a:"Aiden Walker"},
+
+  {t:"Persistence turns effort into achievement", a:"Amelia Turner"},
+
+  {t:"Strength grows through consistent action", a:"Elijah Bennett"},
+
+  {t:"Every step forward counts", a:"Ella Morgan"},
+
+  {t:"Hard work builds character", a:"James Griffin"},
+
+  {t:"Believe in your potential", a:"Aria Walker"},
+
+  {t:"Small actions create big results", a:"Benjamin Bennett"},
+
+  {t:"Take initiative and succeed", a:"Victoria Morgan"},
+
+  {t:"Focused effort transforms dreams into reality", a:"Samuel Griffin"},
+
+  {t:"Keep moving forward no matter what", a:"Grace Walker"},
+
+];
+
+
+let currentIndex = 0;
+
+/* Elements */
+const quoteEl=document.getElementById('quote');
+const authorEl=document.getElementById('author');
+const todayEl=document.getElementById('today');
+const nextBtn=document.getElementById('nextBtn');
+const prevBtn=document.getElementById('prevBtn');
+const copyBtn=document.getElementById('copyBtn');
+
+/* Show quote by index */
+function showQuoteByIndex(i){
+  currentIndex = (i + QUOTES.length) % QUOTES.length;
+  const q = QUOTES[currentIndex];
+  quoteEl.style.opacity = 0;
+  authorEl.style.opacity = 0;
+  setTimeout(()=>{
+    quoteEl.textContent = `“${q.t}”`;
+    authorEl.textContent = q.a ? `— ${q.a}` : '';
+    quoteEl.style.opacity = 1;
+    authorEl.style.opacity = 1;
+  }, 200);
+}
+
+/* Show random quote on load */
+function showRandom(){
+  currentIndex = Math.floor(Math.random()*QUOTES.length);
+  showQuoteByIndex(currentIndex);
+  todayEl.textContent = new Date().toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+}
+
+/* Events */
+nextBtn.onclick = ()=>showQuoteByIndex(currentIndex + 1);
+prevBtn.onclick = ()=>showQuoteByIndex(currentIndex - 1);
+
+copyBtn.onclick=async()=>{
+  await navigator.clipboard.writeText(quoteEl.textContent+' '+authorEl.textContent);
+  copyBtn.textContent='Copied!';
+  setTimeout(()=>copyBtn.textContent='Copy',1200);
+};
+
+/* Init */
+document.addEventListener('DOMContentLoaded',showRandom);
+</script>
+</body>
+</html>
